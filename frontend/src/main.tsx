@@ -1,4 +1,16 @@
 import { publicDemo } from './publicDemo';
+import { inject, track } from '@vercel/analytics';
+
+function analyticsAllowed() {
+  try { return publicDemo && localStorage.getItem('va-disable') !== '1'; }
+  catch { return false; }
+}
+
+function demoEvent(name: string, properties: Record<string, string> = {}) {
+  if (analyticsAllowed()) track(name, properties);
+}
+
+if (publicDemo) inject({ beforeSend: event => analyticsAllowed() ? event : null });
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button, Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderName, Layer, SkipToContent,
@@ -53,6 +65,7 @@ function App() {
 
   const select = (entry: Step) => { if (pinned) setSelection(recordKey(pinned, entry)); };
   const show = (id: Destination) => {
+    demoEvent('workbench_destination_open', { destination: id });
     setDestination(id);
     setNavigationOpen(false);
     history.replaceState(null, '', '#' + id);
@@ -65,6 +78,7 @@ function App() {
   const navigate = (target: Target) => {
     if (target.record) setSelection(target.record);
     show('investigations');
+    demoEvent('workbench_section_open', { section: target.section });
     setSection(target.section);
     setNavigationOpen(false);
     const anchor = target.anchor;
@@ -116,7 +130,7 @@ function App() {
           <HeaderGlobalAction ref={assistantToggle} aria-label={assistantOpen ? 'Close investigation assistant' : 'Open investigation assistant'}
             aria-expanded={assistantOpen} isActive={assistantOpen} tooltipAlignment="end" onClick={() => {
               if (assistantOpen) closeAssistant();
-              else { setFocusAssistant(true); setAssistantOpen(true); }
+              else { demoEvent('workbench_assistant_open'); setFocusAssistant(true); setAssistantOpen(true); }
             }}><ChatBot size={20} /></HeaderGlobalAction>
         </HeaderGlobalBar>
       </Header>
@@ -188,7 +202,7 @@ function App() {
                 Inspect duplicate evidence <ArrowRight size={16} /></button></div></> :
               <><Information size={20} /><p>No duplicate evidence is available in this revision.</p></>}
           </section>
-          <Tabs selectedIndex={sections.indexOf(section)} onChange={({ selectedIndex }) => setSection(sections[selectedIndex])}>
+          <Tabs selectedIndex={sections.indexOf(section)} onChange={({ selectedIndex }) => { demoEvent('workbench_section_open', { section: sections[selectedIndex] }); setSection(sections[selectedIndex]); }}>
             <TabList aria-label="Investigation details"><Tab>Evidence</Tab><Tab>Impact</Tab><Tab>Resolution</Tab></TabList>
             <TabPanels>
               <TabPanel><InventoryChart snapshot={pinned} selected={selected} onSelect={select} /><EventTimeline snapshot={pinned} selected={selected} onSelect={select} />
