@@ -1,3 +1,4 @@
+import { publicDemo } from './publicDemo';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button, Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderName, Layer, SkipToContent,
@@ -111,7 +112,7 @@ function App() {
           }} />
         <HeaderName href="#main-content" prefix="">Streaming Intelligence Workbench</HeaderName>
         <HeaderGlobalBar>
-          <span className="header-environment"><span /> Local sandbox</span>
+          <span className="header-environment"><span /> {publicDemo ? "Read-only demo" : "Local sandbox"}</span>
           <HeaderGlobalAction ref={assistantToggle} aria-label={assistantOpen ? 'Close investigation assistant' : 'Open investigation assistant'}
             aria-expanded={assistantOpen} isActive={assistantOpen} tooltipAlignment="end" onClick={() => {
               if (assistantOpen) closeAssistant();
@@ -135,10 +136,10 @@ function App() {
               }}>{item.label}</SideNavLink>)}
           </SideNavItems>
         </div>
-        <div className="nav-footer"><DataBase size={17} /><div>Local data plane<small>Apache Kafka · Apache Flink</small></div></div>
+        <div className="nav-footer"><DataBase size={17} /><div>{publicDemo ? "Captured evidence" : "Local data plane"}<small>Apache Kafka · Apache Flink</small></div></div>
       </SideNav>
       <main id="main-content" tabIndex={-1}>
-        <div className="page-context"><span>Local sandbox</span><ChevronRight size={14} /><span>{destinations.find(item => item.id === destination)?.label}</span></div>
+        <div className="page-context"><span>{publicDemo ? "Read-only demo" : "Local sandbox"}</span><ChevronRight size={14} /><span>{destinations.find(item => item.id === destination)?.label}</span></div>
         <div className="page-title-row">
           <div><h1 id="investigation-title" tabIndex={-1}>{{
             overview: 'Processing overview', pipelines: 'Pipeline explorer', investigations: 'Inventory balance discrepancy', activity: 'Capture activity',
@@ -147,7 +148,7 @@ function App() {
             {pinned.status === 'verified' ? 'Captured run' : pinned.status === 'running' ? 'Active capture as reported' : 'Failed capture'}</Tag>}
         </div>
         <div className="capture-meta" aria-label="Capture and connection status">
-          <span role="status" className={`connection ${connection}`}><span />{connectionLabels[connection]}</span>
+          <span role="status" className={`connection ${connection}`}><span />{publicDemo && connection === "connected" ? "Archived evidence loaded" : connectionLabels[connection]}</span>
           {pinned && <><span className="capture-divider" /><span>Revision {pinned.revision} pinned</span>
             <span className="capture-divider" /><time dateTime={pinned.provenance.captured_at}>{utc(pinned.provenance.captured_at)}</time></>}
         </div>
@@ -193,13 +194,13 @@ function App() {
               <TabPanel><InventoryChart snapshot={pinned} selected={selected} onSelect={select} /><EventTimeline snapshot={pinned} selected={selected} onSelect={select} />
                 <RecordInspector snapshot={pinned} entry={selected} onSelect={select} /></TabPanel>
               <TabPanel><div className="detail-stack"><Topology snapshot={pinned} resource={resource} onSelect={selectResource} /><Impact snapshot={pinned} /></div></TabPanel>
-              <TabPanel><div className="detail-stack"><SandboxReplay snapshot={pinned} /><Resolution snapshot={pinned} replay={replay} replayError={replayError} pipeline={pipeline} onPipeline={selectResource} /></div></TabPanel>
+              <TabPanel><div className="detail-stack">{publicDemo ? <p role="note">Read-only demo: historical sandbox evidence; new executions are disabled.</p> : <SandboxReplay snapshot={pinned} />}<Resolution snapshot={pinned} replay={replay} replayError={replayError} pipeline={pipeline} onPipeline={selectResource} /></div></TabPanel>
             </TabPanels>
           </Tabs>
         </>}
       </main>
       {assistantOpen && <AssistantPanel context={pinned ? { snapshot: pinned, pipeline, selected, section, resource: destination === 'pipelines' || (destination === 'investigations' && section === 'impact') ? resource : undefined, replay } : undefined}
-        provider={deterministicProvider} onNavigate={navigate} onClose={closeAssistant} focusOnOpen={focusAssistant} width={assistantWidth} onResize={setAssistantWidth} discoverModel />}
+        provider={deterministicProvider} onNavigate={navigate} onClose={closeAssistant} focusOnOpen={focusAssistant} width={assistantWidth} onResize={setAssistantWidth} discoverModel={!publicDemo} />}
     </div>
   </Theme>;
 }

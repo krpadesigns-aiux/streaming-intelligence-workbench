@@ -1,3 +1,4 @@
+import { publicDemo } from './publicDemo';
 import { useEffect, useState } from 'react';
 import { ApiError, get, replaySchema, snapshotSchema, type Replay, type Snapshot } from './api';
 
@@ -31,6 +32,16 @@ export function useEvidence() {
     const refreshReplay = () => void get('/api/replays', replaySchema, controller.signal)
       .then(result => { setReplays(result.replays); setReplayError(false); })
       .catch(() => { if (!controller.signal.aborted) setReplayError(true); });
+    if (publicDemo) {
+      void Promise.all([
+        get('/demo/snapshot.json', snapshotSchema, controller.signal),
+        get('/demo/replays.json', replaySchema, controller.signal),
+      ]).then(([snapshot, result]) => {
+        if (controller.signal.aborted) return;
+        accept(snapshot); setReplays(result.replays); setConnection('connected');
+      }).catch(() => { if (!controller.signal.aborted) { setIssue('error'); setConnection('disconnected'); } });
+      return () => controller.abort();
+    }
     void refresh();
     refreshReplay();
     let events: EventSource | undefined;

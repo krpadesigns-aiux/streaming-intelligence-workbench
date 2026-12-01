@@ -85,3 +85,11 @@ docker run --rm -i --network confluent-trust_default \
 - [Confluent Cloud Flink SQL skill and dialect boundary](https://github.com/confluentinc/agent-skills/tree/main/skills/confluent-cloud-flink-sql)
 - [Confluent open-source MCP configuration](https://github.com/confluentinc/mcp-confluent/blob/main/CONFIGURATION.md)
 - [Apache Flink Kafka SQL connector and bounded offsets](https://nightlies.apache.org/flink/flink-docs-release-2.2/docs/connectors/table/kafka/)
+
+## Public read-only demo
+
+Run `npm --prefix frontend run build:public` to build the static demonstration. It reads two archived synthetic evidence JSON files, runs a deterministic assistant in the browser, and has no live event feed, execution API, or model provider. Deploy only the frontend directory using its Vercel configuration. Local Docker and Python workflows remain separate. The public demo is not a live Kafka/Flink deployment.
+
+## License
+
+Original project source: MIT. Third-party dependencies retain their licenses; see [dependency inventory](THIRD_PARTY_NOTICES.md). Brand names and marks are not included in the MIT grant.

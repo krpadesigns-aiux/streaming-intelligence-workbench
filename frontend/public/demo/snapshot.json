@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "run_id": "inventory-live-75c3af0eb315",
+  "revision": 7,
+  "status": "verified",
+  "pipelines": {
+    "faulty": {
+      "pipeline_id": "inventory-live-75c3af0eb315-faulty-out",
+      "flink_job_id": "2f1a7873938a47c9d486e20bc8687e8c",
+      "name": "insert-into_default_catalog.default_database.inventory_live_75c3af0eb315_faulty_out",
+      "started_at_ms": 1796086014422,
+      "flink_state": "CANCELED",
+      "input_topic": "inventory-live-75c3af0eb315-in",
+      "output_topic": "inventory-live-75c3af0eb315-faulty-out",
+      "sql": "SET 'execution.runtime-mode' = 'streaming';\nSET 'table.dml-sync' = 'false';\nSET 'table.exec.state.ttl' = '0 ms';\n\nCREATE TABLE inventory_events (\n  fixture_sequence INT NOT NULL,\n  sku STRING NOT NULL,\n  event_id STRING NOT NULL,\n  event_type STRING NOT NULL,\n  quantity_delta INT NOT NULL,\n  event_time STRING NOT NULL,\n  processing_time AS PROCTIME()\n) WITH (\n  'connector' = 'kafka',\n  'topic' = 'inventory-live-75c3af0eb315-in',\n  'properties.bootstrap.servers' = 'kafka:9092',\n  'properties.group.id' = 'inventory-live-75c3af0eb315-faulty-out-flink',\n  'scan.startup.mode' = 'earliest-offset',\n  'format' = 'json'\n);\n\nCREATE TABLE inventory_live_75c3af0eb315_faulty_out (\n  sku STRING,\n  available_units BIGINT,\n  applied_events BIGINT,\n  PRIMARY KEY (sku) NOT ENFORCED\n) WITH (\n  'connector' = 'upsert-kafka',\n  'topic' = 'inventory-live-75c3af0eb315-faulty-out',\n  'properties.bootstrap.servers' = 'kafka:9092',\n  'key.format' = 'json',\n  'value.format' = 'json'\n);\n\nINSERT INTO inventory_live_75c3af0eb315_faulty_out\nSELECT sku, SUM(CAST(quantity_delta AS BIGINT)), COUNT(*)\nFROM inventory_events\nGROUP BY sku;\n",
+      "sql_sha256": "68a6f30546a447ed990ef8f7d375a166052e7c71402ee6c17065440ac754a17b"
+    },
+    "deduplicated": {
+      "pipeline_id": "inventory-live-75c3af0eb315-deduplicated-out",
+      "flink_job_id": "99cf144266efb778bc8f41dc73cc6e34",
+      "name": "insert-into_default_catalog.default_database.inventory_live_75c3af0eb315_deduplicated_out",
+      "started_at_ms": 1796086022934,
+      "flink_state": "CANCELED",
+      "input_topic": "inventory-live-75c3af0eb315-in",
+      "output_topic": "inventory-live-75c3af0eb315-deduplicated-out",
+      "sql": "SET 'execution.runtime-mode' = 'streaming';\nSET 'table.dml-sync' = 'false';\nSET 'table.exec.state.ttl' = '0 ms';\n\nCREATE TABLE inventory_events (\n  fixture_sequence INT NOT NULL,\n  sku STRING NOT NULL,\n  event_id STRING NOT NULL,\n  event_type STRING NOT NULL,\n  quantity_delta INT NOT NULL,\n  event_time STRING NOT NULL,\n  processing_time AS PROCTIME()\n) WITH (\n  'connector' = 'kafka',\n  'topic' = 'inventory-live-75c3af0eb315-in',\n  'properties.bootstrap.servers' = 'kafka:9092',\n  'properties.group.id' = 'inventory-live-75c3af0eb315-deduplicated-out-flink',\n  'scan.startup.mode' = 'earliest-offset',\n  'format' = 'json'\n);\n\nCREATE TABLE inventory_live_75c3af0eb315_deduplicated_out (\n  sku STRING,\n  available_units BIGINT,\n  applied_events BIGINT,\n  PRIMARY KEY (sku) NOT ENFORCED\n) WITH (\n  'connector' = 'upsert-kafka',\n  'topic' = 'inventory-live-75c3af0eb315-deduplicated-out',\n  'properties.bootstrap.servers' = 'kafka:9092',\n  'key.format' = 'json',\n  'value.format' = 'json'\n);\n\nINSERT INTO inventory_live_75c3af0eb315_deduplicated_out\nSELECT sku, SUM(CAST(quantity_delta AS BIGINT)), COUNT(*)\nFROM (\n  SELECT sku, quantity_delta,\n    ROW_NUMBER() OVER (\n      PARTITION BY sku, event_id ORDER BY processing_time ASC\n    ) AS occurrence\n  FROM inventory_events\n)\nWHERE occurrence = 1\nGROUP BY sku;\n",
+      "sql_sha256": "aa1c8f02427b0d82943adda28531443baa4963d5280dd8194cb92b57462c3e13"
+    }
+  },
+  "reconciliation": {
+    "method": "Reference sum of the first observed delta per (sku, event_id), in Kafka partition order. Gap is observed minus expected.",
+    "steps": [
+      {
+        "source": {
+          "partition": 0,
+          "offset": 0,
+          "kafka_timestamp_ms": 1796086025529,
+          "value": {
+            "fixture_sequence": 1,
+            "sku": "SKU-001",
+            "event_id": "INV-001",
+            "event_type": "opening_inventory",
+            "quantity_delta": 100,
+            "event_time": "2026-11-30T12:00:00Z"
+          }
+        },
+        "faulty_output": {
+          "partition": 0,
+          "offset": 0,
+          "kafka_timestamp_ms": 1796086025582,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 100,
+            "applied_events": 1
+          }
+        },
+        "corrected_output": {
+          "partition": 0,
+          "offset": 0,
+          "kafka_timestamp_ms": 1796086025722,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 100,
+            "applied_events": 1
+          }
+        },
+        "corrected_update_emitted": true,
+        "expected_units": 100,
+        "expected_applied_events": 1,
+        "captured_at": "2026-12-01T00:47:12.410Z",
+        "faulty_gap_units": 0,
+        "corrected_gap_units": 0
+      },
+      {
+        "source": {
+          "partition": 0,
+          "offset": 1,
+          "kafka_timestamp_ms": 1796086034257,
+          "value": {
+            "fixture_sequence": 2,
+            "sku": "SKU-001",
+            "event_id": "ORD-101",
+            "event_type": "customer_order",
+            "quantity_delta": -30,
+            "event_time": "2026-11-30T12:01:00Z"
+          }
+        },
+        "faulty_output": {
+          "partition": 0,
+          "offset": 1,
+          "kafka_timestamp_ms": 1796086034311,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 70,
+            "applied_events": 2
+          }
+        },
+        "corrected_output": {
+          "partition": 0,
+          "offset": 1,
+          "kafka_timestamp_ms": 1796086034579,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 70,
+            "applied_events": 2
+          }
+        },
+        "corrected_update_emitted": true,
+        "expected_units": 70,
+        "expected_applied_events": 2,
+        "captured_at": "2026-12-01T00:47:21.722Z",
+        "faulty_gap_units": 0,
+        "corrected_gap_units": 0
+      },
+      {
+        "source": {
+          "partition": 0,
+          "offset": 2,
+          "kafka_timestamp_ms": 1796086042523,
+          "value": {
+            "fixture_sequence": 3,
+            "sku": "SKU-001",
+            "event_id": "SHP-201",
+            "event_type": "shipment_received",
+            "quantity_delta": 20,
+            "event_time": "2026-11-30T12:02:00Z"
+          }
+        },
+        "faulty_output": {
+          "partition": 0,
+          "offset": 2,
+          "kafka_timestamp_ms": 1796086042561,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 90,
+            "applied_events": 3
+          }
+        },
+        "corrected_output": {
+          "partition": 0,
+          "offset": 2,
+          "kafka_timestamp_ms": 1796086042666,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 90,
+            "applied_events": 3
+          }
+        },
+        "corrected_update_emitted": true,
+        "expected_units": 90,
+        "expected_applied_events": 3,
+        "captured_at": "2026-12-01T00:47:39.196Z",
+        "faulty_gap_units": 0,
+        "corrected_gap_units": 0
+      },
+      {
+        "source": {
+          "partition": 0,
+          "offset": 3,
+          "kafka_timestamp_ms": 1796086060051,
+          "value": {
+            "fixture_sequence": 4,
+            "sku": "SKU-001",
+            "event_id": "ORD-101",
+            "event_type": "customer_order",
+            "quantity_delta": -30,
+            "event_time": "2026-11-30T12:01:00Z"
+          }
+        },
+        "faulty_output": {
+          "partition": 0,
+          "offset": 3,
+          "kafka_timestamp_ms": 1796086060135,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 60,
+            "applied_events": 4
+          }
+        },
+        "corrected_output": {
+          "partition": 0,
+          "offset": 2,
+          "kafka_timestamp_ms": 1796086042666,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 90,
+            "applied_events": 3
+          }
+        },
+        "corrected_update_emitted": false,
+        "expected_units": 90,
+        "expected_applied_events": 3,
+        "captured_at": "2026-12-01T00:47:44.947Z",
+        "faulty_gap_units": -30,
+        "corrected_gap_units": 0
+      },
+      {
+        "source": {
+          "partition": 0,
+          "offset": 4,
+          "kafka_timestamp_ms": 1796086065782,
+          "value": {
+            "fixture_sequence": 5,
+            "sku": "SKU-001",
+            "event_id": "SHP-202",
+            "event_type": "shipment_received",
+            "quantity_delta": 5,
+            "event_time": "2026-11-30T12:03:00Z"
+          }
+        },
+        "faulty_output": {
+          "partition": 0,
+          "offset": 4,
+          "kafka_timestamp_ms": 1796086065825,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 65,
+            "applied_events": 5
+          }
+        },
+        "corrected_output": {
+          "partition": 0,
+          "offset": 3,
+          "kafka_timestamp_ms": 1796086065905,
+          "value": {
+            "sku": "SKU-001",
+            "available_units": 95,
+            "applied_events": 4
+          }
+        },
+        "corrected_update_emitted": true,
+        "expected_units": 95,
+        "expected_applied_events": 4,
+        "captured_at": "2026-12-01T00:47:56.010Z",
+        "faulty_gap_units": -30,
+        "corrected_gap_units": 0
+      }
+    ],
+    "incidents": [
+      {
+        "id": "inventory-live-75c3af0eb315-faulty-3",
+        "kind": "inventory_balance_mismatch",
+        "detection": "deterministic_reconciliation",
+        "pipeline_id": "inventory-live-75c3af0eb315-faulty-out",
+        "sku": "SKU-001",
+        "source_offset": 3,
+        "expected_units": 90,
+        "observed_units": 60,
+        "gap_units": -30,
+        "detected_at": "2026-12-01T00:47:44.947Z"
+      },
+      {
+        "id": "inventory-live-75c3af0eb315-faulty-4",
+        "kind": "inventory_balance_mismatch",
+        "detection": "deterministic_reconciliation",
+        "pipeline_id": "inventory-live-75c3af0eb315-faulty-out",
+        "sku": "SKU-001",
+        "source_offset": 4,
+        "expected_units": 95,
+        "observed_units": 65,
+        "gap_units": -30,
+        "detected_at": "2026-12-01T00:47:56.010Z"
+      }
+    ]
+  },
+  "duplicate_evidence": [
+    {
+      "sku": "SKU-001",
+      "event_id": "ORD-101",
+      "kept_offset": 1,
+      "repeat_offset": 3
+    }
+  ],
+  "metrics": {
+    "source_records_captured": 5,
+    "faulty_updates_captured": 5,
+    "corrected_updates_captured": 4,
+    "basis": "Kafka records captured at explicit partition offsets"
+  },
+  "downstream_dependencies": [
+    {
+      "id": "available-to-promise",
+      "description": "Example fulfillment consumer of the inventory balance",
+      "synthetic": true
+    }
+  ],
+  "remediation_candidates": [
+    {
+      "id": "processing-time-first-seen",
+      "description": "Apply the corrected continuous SQL and validate the changelog",
+      "validation": "Compared with the faulty pipeline in this session"
+    },
+    {
+      "id": "bounded-fixture-replay",
+      "description": "Replay the original four events against both bounded SQL variants",
+      "validation": "Preserved Phase 1 Kafka evidence"
+    }
+  ],
+  "bounded_replay": {
+    "run_id": "inventory-dd3b3qlb",
+    "evidence_path": "evidence/inventory-dd3b3qlb/verification.json",
+    "fixture_relationship": "The original four logical events; the live run adds timestamps and a fifth shipment as a progress marker.",
+    "faulty_units": 60,
+    "deduplicated_units": 90
+  },
+  "ai_hypotheses": [],
+  "provenance": {
+    "read_from": [
+      "Kafka console consumer",
+      "Flink REST job overview",
+      "evidence/inventory-dd3b3qlb/verification.json"
+    ],
+    "demo_started_at": "2026-12-01T00:46:43.493Z",
+    "captured_at": "2026-12-01T00:48:03.765Z",
+    "last_input_kafka_timestamp_ms": 1796086065782
+  },
+  "limitations": [
+    "Synthetic event time is retained as a payload string. The live query uses Flink processing time and has no watermarks.",
+    "First-seen and aggregate state have no TTL for this session. No checkpoint recovery test was run.",
+    "Single-partition, single-SKU fixture. Conflicting payloads under the same event ID and partition reordering are outside this run.",
+    "At the duplicate step the corrected output is the last observed row. The fifth record and final Kafka end offsets verify suppression."
+  ]
+}
