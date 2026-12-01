@@ -1,0 +1,237 @@
+[
+  {
+    "run_id": "inventory-live-75c3af0eb315",
+    "revision": 3,
+    "status": "running",
+    "steps": 2,
+    "latest": {
+      "source": {
+        "partition": 0,
+        "offset": 1,
+        "kafka_timestamp_ms": 1796086034257,
+        "value": {
+          "fixture_sequence": 2,
+          "sku": "SKU-001",
+          "event_id": "ORD-101",
+          "event_type": "customer_order",
+          "quantity_delta": -30,
+          "event_time": "2026-11-30T12:01:00Z"
+        }
+      },
+      "faulty_output": {
+        "partition": 0,
+        "offset": 1,
+        "kafka_timestamp_ms": 1796086034311,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 70,
+          "applied_events": 2
+        }
+      },
+      "corrected_output": {
+        "partition": 0,
+        "offset": 1,
+        "kafka_timestamp_ms": 1796086034579,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 70,
+          "applied_events": 2
+        }
+      },
+      "corrected_update_emitted": true,
+      "expected_units": 70,
+      "expected_applied_events": 2,
+      "captured_at": "2026-12-01T00:47:21.722Z",
+      "faulty_gap_units": 0,
+      "corrected_gap_units": 0
+    }
+  },
+  {
+    "run_id": "inventory-live-75c3af0eb315",
+    "revision": 4,
+    "status": "running",
+    "steps": 3,
+    "latest": {
+      "source": {
+        "partition": 0,
+        "offset": 2,
+        "kafka_timestamp_ms": 1796086042523,
+        "value": {
+          "fixture_sequence": 3,
+          "sku": "SKU-001",
+          "event_id": "SHP-201",
+          "event_type": "shipment_received",
+          "quantity_delta": 20,
+          "event_time": "2026-11-30T12:02:00Z"
+        }
+      },
+      "faulty_output": {
+        "partition": 0,
+        "offset": 2,
+        "kafka_timestamp_ms": 1796086042561,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 90,
+          "applied_events": 3
+        }
+      },
+      "corrected_output": {
+        "partition": 0,
+        "offset": 2,
+        "kafka_timestamp_ms": 1796086042666,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 90,
+          "applied_events": 3
+        }
+      },
+      "corrected_update_emitted": true,
+      "expected_units": 90,
+      "expected_applied_events": 3,
+      "captured_at": "2026-12-01T00:47:39.196Z",
+      "faulty_gap_units": 0,
+      "corrected_gap_units": 0
+    }
+  },
+  {
+    "run_id": "inventory-live-75c3af0eb315",
+    "revision": 5,
+    "status": "running",
+    "steps": 4,
+    "latest": {
+      "source": {
+        "partition": 0,
+        "offset": 3,
+        "kafka_timestamp_ms": 1796086060051,
+        "value": {
+          "fixture_sequence": 4,
+          "sku": "SKU-001",
+          "event_id": "ORD-101",
+          "event_type": "customer_order",
+          "quantity_delta": -30,
+          "event_time": "2026-11-30T12:01:00Z"
+        }
+      },
+      "faulty_output": {
+        "partition": 0,
+        "offset": 3,
+        "kafka_timestamp_ms": 1796086060135,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 60,
+          "applied_events": 4
+        }
+      },
+      "corrected_output": {
+        "partition": 0,
+        "offset": 2,
+        "kafka_timestamp_ms": 1796086042666,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 90,
+          "applied_events": 3
+        }
+      },
+      "corrected_update_emitted": false,
+      "expected_units": 90,
+      "expected_applied_events": 3,
+      "captured_at": "2026-12-01T00:47:44.947Z",
+      "faulty_gap_units": -30,
+      "corrected_gap_units": 0
+    }
+  },
+  {
+    "run_id": "inventory-live-75c3af0eb315",
+    "revision": 6,
+    "status": "running",
+    "steps": 5,
+    "latest": {
+      "source": {
+        "partition": 0,
+        "offset": 4,
+        "kafka_timestamp_ms": 1796086065782,
+        "value": {
+          "fixture_sequence": 5,
+          "sku": "SKU-001",
+          "event_id": "SHP-202",
+          "event_type": "shipment_received",
+          "quantity_delta": 5,
+          "event_time": "2026-11-30T12:03:00Z"
+        }
+      },
+      "faulty_output": {
+        "partition": 0,
+        "offset": 4,
+        "kafka_timestamp_ms": 1796086065825,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 65,
+          "applied_events": 5
+        }
+      },
+      "corrected_output": {
+        "partition": 0,
+        "offset": 3,
+        "kafka_timestamp_ms": 1796086065905,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 95,
+          "applied_events": 4
+        }
+      },
+      "corrected_update_emitted": true,
+      "expected_units": 95,
+      "expected_applied_events": 4,
+      "captured_at": "2026-12-01T00:47:56.010Z",
+      "faulty_gap_units": -30,
+      "corrected_gap_units": 0
+    }
+  },
+  {
+    "run_id": "inventory-live-75c3af0eb315",
+    "revision": 7,
+    "status": "verified",
+    "steps": 5,
+    "latest": {
+      "source": {
+        "partition": 0,
+        "offset": 4,
+        "kafka_timestamp_ms": 1796086065782,
+        "value": {
+          "fixture_sequence": 5,
+          "sku": "SKU-001",
+          "event_id": "SHP-202",
+          "event_type": "shipment_received",
+          "quantity_delta": 5,
+          "event_time": "2026-11-30T12:03:00Z"
+        }
+      },
+      "faulty_output": {
+        "partition": 0,
+        "offset": 4,
+        "kafka_timestamp_ms": 1796086065825,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 65,
+          "applied_events": 5
+        }
+      },
+      "corrected_output": {
+        "partition": 0,
+        "offset": 3,
+        "kafka_timestamp_ms": 1796086065905,
+        "value": {
+          "sku": "SKU-001",
+          "available_units": 95,
+          "applied_events": 4
+        }
+      },
+      "corrected_update_emitted": true,
+      "expected_units": 95,
+      "expected_applied_events": 4,
+      "captured_at": "2026-12-01T00:47:56.010Z",
+      "faulty_gap_units": -30,
+      "corrected_gap_units": 0
+    }
+  }
+]

@@ -1,0 +1,10 @@
+server:
+  transports: [stdio]
+  do_not_track: true
+connections:
+  inventory-local:
+    type: direct
+    description: Synthetic inventory replay broker
+    read_only: true
+    kafka:
+      bootstrap_servers: kafka:9092

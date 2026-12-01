@@ -1,0 +1,4 @@
+Partition:0	Offset:0	{"fixture_sequence":1,"sku":"SKU-001","event_id":"INV-001","event_type":"opening_inventory","quantity_delta":100}
+Partition:0	Offset:1	{"fixture_sequence":2,"sku":"SKU-001","event_id":"ORD-101","event_type":"customer_order","quantity_delta":-30}
+Partition:0	Offset:2	{"fixture_sequence":3,"sku":"SKU-001","event_id":"SHP-201","event_type":"shipment_received","quantity_delta":20}
+Partition:0	Offset:3	{"fixture_sequence":4,"sku":"SKU-001","event_id":"ORD-101","event_type":"customer_order","quantity_delta":-30}

@@ -1,0 +1,14 @@
+{
+  "model": "qwen3:8b",
+  "run_id": "inventory-live-75c3af0eb315",
+  "revision": 7,
+  "response": "Model-assisted interpretation\n\nThe discrepancy was caused by a duplicate order (ORD-101) with the same SKU (SKU-001) appearing at two different Kafka offsets: 1 and 3. The duplicate record at offset 3 resulted in an incorrect inventory balance of 60 units instead of the expected 90 units. The duplicate offset is 3, and the original (kept) offset is 1.\n\nqwen3:8b · inventory-live-75c3af0eb315 · r7\n\nCited evidence available\n\nSupporting evidence\n\nORD-101 · offset 1 · -30 units.\n\nKafka record at offset 1\n\nORD-101 · offset 3 · -30 units.\n\nKafka record at offset 3\n\nRecorded gap: -30 units.\n\nDeterministic discrepancy\nHypotheses, impact and next steps",
+  "passed": [
+    "HTTP stale revision rejected",
+    "real tool progress",
+    "local model response",
+    "validated link and focus",
+    "simulated provider failure",
+    "explicit deterministic fallback"
+  ]
+}

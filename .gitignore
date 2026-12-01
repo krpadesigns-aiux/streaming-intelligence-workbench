@@ -1,0 +1,10 @@
+/runs/
+node_modules/
+dist/
+storybook-static/
+__pycache__/
+*.pyc
+.env
+.env.*
+.DS_Store
+*.log

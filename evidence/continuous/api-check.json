@@ -1,0 +1,13 @@
+{
+  "run_id": "inventory-live-75c3af0eb315",
+  "verified_routes": {
+    "/health": 200,
+    "/api/snapshot": 200,
+    "/api/evidence": 200,
+    "/api/evidence/inventory-live-75c3af0eb315": 200,
+    "/api/pipelines": 200,
+    "/api/incidents": 200,
+    "/api/replays": 200,
+    "/api/evidence/no-such-run": 404
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "server": {
+    "name": "confluent",
+    "version": "1.6.1"
+  },
+  "package_version": "1.6.1",
+  "tools": [
+    "config-help",
+    "consume-messages",
+    "describe-configured-connection",
+    "describe-consumer-group",
+    "explain-disabled-tools",
+    "get-consumer-group-lag",
+    "get-partition-offsets",
+    "get-product-doc-page",
+    "list-configured-connections",
+    "list-consumer-groups",
+    "list-topics",
+    "search-product-docs"
+  ],
+  "verified_topics": [
+    "inventory-dd3b3qlb-faulty-in",
+    "inventory-dd3b3qlb-faulty-out",
+    "inventory-dd3b3qlb-deduplicated-in",
+    "inventory-dd3b3qlb-deduplicated-out"
+  ],
+  "observed_list_topics_result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Kafka topics: inventory-dd3b3qlb-faulty-out,inventory-by4b5ppe-deduplicated-in,inventory-dd3b3qlb-deduplicated-in,inventory-dd3b3qlb-faulty-in,inventory-by4b5ppe-deduplicated-out,inventory-by4b5ppe-faulty-out,inventory-dd3b3qlb-deduplicated-out,inventory-by4b5ppe-faulty-in"
+      }
+    ],
+    "isError": false
+  }
+}

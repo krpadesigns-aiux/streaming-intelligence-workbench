@@ -1,0 +1,17 @@
+{
+  "inventory-live-75c3af0eb315-in": {
+    "partition": 0,
+    "end_offset": 5,
+    "raw": "inventory-live-75c3af0eb315-in:0:5"
+  },
+  "inventory-live-75c3af0eb315-faulty-out": {
+    "partition": 0,
+    "end_offset": 5,
+    "raw": "inventory-live-75c3af0eb315-faulty-out:0:5"
+  },
+  "inventory-live-75c3af0eb315-deduplicated-out": {
+    "partition": 0,
+    "end_offset": 4,
+    "raw": "inventory-live-75c3af0eb315-deduplicated-out:0:4"
+  }
+}

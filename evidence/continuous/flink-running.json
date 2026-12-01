@@ -1,0 +1,48 @@
+{
+  "faulty": {
+    "jid": "2f1a7873938a47c9d486e20bc8687e8c",
+    "name": "insert-into_default_catalog.default_database.inventory_live_75c3af0eb315_faulty_out",
+    "start-time": 1796086014422,
+    "end-time": -1,
+    "duration": 67532,
+    "state": "RUNNING",
+    "last-modification": 1796086014969,
+    "tasks": {
+      "running": 2,
+      "canceling": 0,
+      "canceled": 0,
+      "total": 2,
+      "created": 0,
+      "scheduled": 0,
+      "deploying": 0,
+      "reconciling": 0,
+      "finished": 0,
+      "initializing": 0,
+      "failed": 0
+    },
+    "pending-operators": 0
+  },
+  "deduplicated": {
+    "jid": "99cf144266efb778bc8f41dc73cc6e34",
+    "name": "insert-into_default_catalog.default_database.inventory_live_75c3af0eb315_deduplicated_out",
+    "start-time": 1796086022934,
+    "end-time": -1,
+    "duration": 59020,
+    "state": "RUNNING",
+    "last-modification": 1796086023758,
+    "tasks": {
+      "running": 3,
+      "canceling": 0,
+      "canceled": 0,
+      "total": 3,
+      "created": 0,
+      "scheduled": 0,
+      "deploying": 0,
+      "reconciling": 0,
+      "finished": 0,
+      "initializing": 0,
+      "failed": 0
+    },
+    "pending-operators": 0
+  }
+}
